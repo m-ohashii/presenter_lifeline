@@ -14,7 +14,7 @@ st.title("Presenter Lifeline")
 
 mode = st.radio(
     "モードを選んでください",
-    ["準備モード", "本番モード"]
+    ["準備モード", "本番モード", "振り返りモード"]
 )
 
 if mode == "準備モード":
@@ -51,7 +51,7 @@ if mode == "準備モード":
 
         st.success("回答を保存しました！")
 
-else:
+elif mode == "本番モード":
     st.write("質問の種類を選んでください")
 
     for i in range(len(large_questions)):
@@ -68,3 +68,41 @@ else:
 
             st.write(small_questions[number][i])
             st.info(answers.get(key, "回答はまだありません"))
+
+else:
+    st.write("発表を振り返りましょう")
+
+    review_file = Path("review.json")
+
+    if review_file.exists():
+        with open(review_file, "r", encoding="utf-8") as f:
+            review = json.load(f)
+    else:
+        review = {}
+
+    question = st.text_area(
+        "実際に聞かれた質問",
+        value=review.get("question", "")
+    )
+
+    difficulty = st.text_area(
+        "回答で困ったこと",
+        value=review.get("difficulty", "")
+    )
+
+    improvement = st.text_area(
+        "次回改善したいこと",
+        value=review.get("improvement", "")
+    )
+
+    if st.button("振り返りを保存"):
+        review = {
+            "question": question,
+            "difficulty": difficulty,
+            "improvement": improvement
+        }
+
+        with open(review_file, "w", encoding="utf-8") as f:
+            json.dump(review, f, ensure_ascii=False, indent=2)
+
+        st.success("振り返りを保存しました！")
